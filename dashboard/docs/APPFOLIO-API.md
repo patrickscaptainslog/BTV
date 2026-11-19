@@ -65,6 +65,14 @@ An earlier version of this file claimed as-of dates were impossible. That was
 wrong: the probe behind it used plain `rent_roll`, the one rent-roll report
 that has no date parameter.
 
+**Work orders** — `/api/work-orders` (CSV; `format=debug` for columns and
+status counts). Called with no parameters, the report returned only status
+"New" (work orders 249–265 on 2026-11-19, nothing earlier), so its default
+appears to exclude closed work orders; the parameter that would include them
+is unknown. Useful columns: `status`, `priority`, `work_order_issue`,
+`created_at`, `vendor`, `assigned_user`, `scheduled_start`, `primary_tenant`,
+`job_description`.
+
 ## Derived metrics (lib/leasing.ts)
 
 Two occupancy numbers, always shown together:
