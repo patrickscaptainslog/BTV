@@ -62,3 +62,16 @@ scheduled monthly total, balance owed, then every room with tenant, status,
 lease term, monthly charges and balance. `--compare` adds "Changes since"
 (tenant, status and monthly-charge changes). The as-of date is read from the
 file name, or pass `--as-of`. Render with the same Chrome flags as above.
+
+## Open work orders
+
+```sh
+node genworkorders.js work-orders-all-2026-11-19.csv [out-dir]
+```
+
+Input is the CSV from `/api/work-orders` (or `?status=all`; completed and
+canceled ones are dropped either way). Grouped by property, oldest first: WO
+number, room, issue and description, tenant with phone, submitted date with
+age in days, status. Flags issue types that affect safety, risk water damage,
+involve pests or block access to a room. Ages count to the date in the file
+name, or pass `--as-of`.
