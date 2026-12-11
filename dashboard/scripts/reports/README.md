@@ -75,3 +75,20 @@ number, room, issue and description, tenant with phone, submitted date with
 age in days, status. Flags issue types that affect safety, risk water damage,
 involve pests or block access to a room. Ages count to the date in the file
 name, or pass `--as-of`.
+
+## Property owner report
+
+```sh
+APPFOLIO_CLIENT_ID=… APPFOLIO_CLIENT_SECRET=… python3 fetch-owner-data.py 2026-12-11 data/
+node genownerreport.js data/ 15th 2026-12-11 [out-dir] --title "1813–1815 15th Street" --audience "new ownership"
+```
+
+Pulls straight from the AppFolio API (credentials from the environment, or a
+key saved in the session's network secrets). Page 1: computed highlights
+(longest fully-leased streak this year, move-ins this year, share of current
+residents' balance under 30 days, work orders completed and median days to
+complete; each shown only when the data supports it), today's snapshot,
+monthly occupancy chart, and a "looking ahead" summary. Then the rent roll,
+open maintenance issues grouped with next steps, open work orders, and the
+full completed/closed history. The per-category "next step" wording is in
+`CATEGORIES` in the script; review it before sending.

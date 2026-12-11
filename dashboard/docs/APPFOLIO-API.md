@@ -65,13 +65,20 @@ An earlier version of this file claimed as-of dates were impossible. That was
 wrong: the probe behind it used plain `rent_roll`, the one rent-roll report
 that has no date parameter.
 
-**Work orders** — `/api/work-orders` (CSV; `format=debug` for columns and
-status counts). Called with no parameters, the report returned only status
-"New" (work orders 249–265 on 2026-11-19, nothing earlier), so its default
-appears to exclude closed work orders; the parameter that would include them
-is unknown. Useful columns: `status`, `priority`, `work_order_issue`,
-`created_at`, `vendor`, `assigned_user`, `scheduled_start`, `primary_tenant`,
-`job_description`.
+**Work orders** — report `work_order`. Its defaults are narrow and silently
+applied: only open statuses (`work_order_statuses` `["0","10","1","2","9","11","3"]`)
+**and only work orders created in the last 3 months** (`status_date_range_from`
+defaults to 3 months ago). Open work orders older than that vanish from the
+default result, which once looked like they had been resolved. For the full
+record pass `work_order_statuses` with every code (`"0"`–`"12"`; 4 Completed,
+5 Canceled, 7 Completed No Need To Bill, 8 Work Done, 12 Ready to Bill),
+`status_date: "0"` (created on) and an explicit `status_date_range_from`/`_to`.
+Unknown parameter names (`status`, `statuses`, `created_on_from`) are ignored
+silently. Confirmed live 2026-12-11. `/api/work-orders` and
+`scripts/reports/fetch-owner-data.py` both request the full record. Useful
+columns: `status`, `priority`, `work_order_issue`, `created_at`,
+`completed_on`, `canceled_on`, `vendor`, `assigned_user`, `scheduled_start`,
+`unit_name`, `job_description`.
 
 ## Derived metrics (lib/leasing.ts)
 

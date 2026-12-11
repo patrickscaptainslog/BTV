@@ -16,6 +16,10 @@ export const maxDuration = 60;
 
 const REPORT_CANDIDATES = ["work_order", "work_orders", "work_order_detail"];
 const CLOSED = /complet|cancel/i;
+// work_order_statuses codes: 0 New, 1 Estimate Requested, 2 Estimated, 9 Assigned,
+// 3 Scheduled, 6 Waiting, 8 Work Done, 12 Ready to Bill, 4 Completed, 5 Canceled,
+// 7 Completed No Need To Bill (10 and 11 appear in AppFolio's default, undocumented).
+const ALL_STATUSES = Array.from({ length: 13 }, (_, i) => String(i));
 
 type Row = Record<string, unknown>;
 
@@ -47,7 +51,16 @@ export async function GET(req: NextRequest) {
 
   for (const report of REPORT_CANDIDATES) {
     try {
-      rows = await fetchReport(report, {});
+      // By default AppFolio returns only open statuses created in the last 3 months,
+      // which hides older open work orders. Ask for every status and a wide window,
+      // then filter here.
+      rows = await fetchReport(report, {
+        work_order_statuses: ALL_STATUSES,
+        status_date: "0", // date range applies to the created-on date
+        status_date_range_from: "2020-01-01",
+        status_date_range_to: new Date().toISOString().slice(0, 10),
+        property_visibility: "all",
+      });
       used = report;
       attempts.push({ report, result: `ok — ${rows.length} rows` });
       break;
