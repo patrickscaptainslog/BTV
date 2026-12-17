@@ -14,7 +14,6 @@ import datetime as dt
 import html
 import json
 import os
-import statistics
 import sys
 
 from openpyxl import Workbook
@@ -75,7 +74,6 @@ completed = [r for r in rows if r["status"] == "Completed"]
 open_ = [r for r in rows if r["status"] == "Open"]
 canceled = [r for r in rows if r["status"] == "Canceled"]
 first = min(r["created"] for r in rows)
-median_close = statistics.median([r["days"] for r in completed]) if completed else None
 by_year = collections.Counter(r["created"].year for r in rows)
 by_issue = collections.Counter(r["issue"] for r in rows).most_common()
 
@@ -95,7 +93,6 @@ summary = [
     ("Completed", len(completed)),
     ("Open", len(open_)),
     ("Canceled", len(canceled)),
-    ("Median days to close (completed)", median_close),
 ]
 r0 = 4
 for i, (k, v) in enumerate(summary):
@@ -113,21 +110,19 @@ for k, v in by_issue:
     r += 1
     s.cell(row=r, column=1, value=k)
     s.cell(row=r, column=2, value=v)
-r += 2
-s.cell(row=r, column=1, value="Closed date = when the work order was closed in AppFolio, which can be later than the repair.").font = Font(italic=True, color="64748B")
 s.column_dimensions["A"].width = 38
 s.column_dimensions["B"].width = 12
 
 t = wb.create_sheet("Work Orders")
 cols = [("WO #", 9), ("Submitted", 12), ("Room", 10), ("Issue", 22), ("Request", 70),
-        ("Status", 11), ("Closed", 12), ("Days", 7), ("Source", 10), ("Vendor", 30)]
+        ("Status", 11), ("Source", 10), ("Vendor", 30)]
 for c, (name, width) in enumerate(cols, 1):
     cell = t.cell(row=1, column=c, value=name)
     cell.font, cell.fill = head_font, head_fill
     t.column_dimensions[get_column_letter(c)].width = width
 open_fill = PatternFill("solid", fgColor="FEF3C7")
 for i, x in enumerate(rows, 2):
-    vals = [x["wo"], x["created"], x["room"], x["issue"], x["request"], x["status"], x["closed"], x["days"], x["source"], x["vendor"]]
+    vals = [x["wo"], x["created"], x["room"], x["issue"], x["request"], x["status"], x["source"], x["vendor"]]
     for c, v in enumerate(vals, 1):
         cell = t.cell(row=i, column=c, value=v)
         cell.alignment = Alignment(vertical="top", wrap_text=(c == 5))
@@ -148,7 +143,7 @@ fmt = lambda x: f"{x:%b %-d, %Y}" if x else ""
 trs = "".join(
     f'<tr class="{"open" if x["status"] == "Open" else ""}"><td>{e(x["wo"])}</td><td>{fmt(x["created"])}</td><td>{e(x["room"])}</td>'
     f'<td>{e(x["issue"])}</td><td class="req">{e(x["request"][:110] + ("…" if len(x["request"]) > 110 else ""))}</td>'
-    f'<td>{e(x["status"])}</td><td>{fmt(x["closed"])}</td><td class="n">{x["days"]}</td></tr>'
+    f'<td>{e(x["status"])}</td></tr>'
     for x in rows)
 page = f"""<!doctype html><html><head><meta charset="utf-8"><style>
 @page {{ size: letter landscape; margin: 0.4in; }}
@@ -166,14 +161,14 @@ thead {{ display: table-header-group; }}
 </style></head><body>
 <h1>{e(title)} · Work Orders</h1>
 <div class="sub">All work orders in AppFolio, {first:%b %-d, %Y} to {today:%b %-d, %Y} · Prepared by Patrick Diederich, Property Manager</div>
-<div class="stats"><b>{len(rows)}</b> total · <b>{len(completed)}</b> completed · <b>{len(open_)}</b> open · <b>{len(canceled)}</b> canceled{f" · median <b>{median_close:g} days</b> to close" if median_close is not None else ""}</div>
-<table><colgroup><col style="width:6%"><col style="width:9%"><col style="width:7%"><col style="width:14%"><col><col style="width:8%"><col style="width:9%"><col style="width:5%"></colgroup>
-<thead><tr><th>WO #</th><th>Submitted</th><th>Room</th><th>Issue</th><th>Request</th><th>Status</th><th>Closed</th><th class="n">Days</th></tr></thead>
+<div class="stats"><b>{len(rows)}</b> total · <b>{len(completed)}</b> completed · <b>{len(open_)}</b> open · <b>{len(canceled)}</b> canceled</div>
+<table><colgroup><col style="width:6%"><col style="width:9%"><col style="width:7%"><col style="width:14%"><col><col style="width:9%"></colgroup>
+<thead><tr><th>WO #</th><th>Submitted</th><th>Room</th><th>Issue</th><th>Request</th><th>Status</th></tr></thead>
 <tbody>{trs}</tbody></table>
-<div class="foot">Open work orders highlighted. Days = submitted to closed (or to {today:%b %-d} if open). Closed = date closed in AppFolio, which can be later than the repair.</div>
+<div class="foot">Open work orders highlighted.</div>
 </body></html>"""
 htm = os.path.join(out_dir, f"work-orders-{slug}-{as_of}.html")
 open(htm, "w").write(page)
 print(xlsx)
 print(htm)
-print(f"{len(rows)} work orders | completed {len(completed)} | open {len(open_)} | canceled {len(canceled)} | median {median_close} | since {first}")
+print(f"{len(rows)} work orders | completed {len(completed)} | open {len(open_)} | canceled {len(canceled)} | since {first}")
