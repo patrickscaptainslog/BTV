@@ -92,3 +92,14 @@ monthly occupancy chart, and a "looking ahead" summary. Then the rent roll,
 open maintenance issues grouped with next steps, open work orders, and the
 full completed/closed history. The per-category "next step" wording is in
 `CATEGORIES` in the script; review it before sending.
+
+## Work order log (spreadsheet)
+
+```sh
+python3 genworkorderlog.py data/work_orders.json 15th 2026-12-17 out/ --title "1813–1815 15th Street"
+```
+
+One row per work order for a property, newest first: Excel workbook (Summary
+tab with totals, by year and by issue; Work Orders tab with filters) plus a
+landscape HTML table to print to PDF. Input is the full-history pull from
+fetch-owner-data.py. Open work orders are highlighted.
